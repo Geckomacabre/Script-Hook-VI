@@ -25,7 +25,9 @@ next to `larp.exe`. In it:
 - `ScriptHookVI.dll`
 - `natives.txt`: the native list, one `hash rva` pair (hex) per line, made from your own copy of the
   game. The host checks each entry at load: the handler must name its own hash.
-- `scripts\*.asi`: the plugins.
+- `native-names.txt` (optional): native names for plugins built with ScriptHook VI's SDK (see
+  below). Make it with `tools\make-native-names.py` from that project's NativeDB table.
+- `scripts\*.asi`: the plugins. Put ones you want to keep but not load in `scripts-off\`.
 
 Start larp with `LARP_SHVI=1`. The host's lines and the plugins' `shviLog` lines go to larp's log.
 
@@ -52,6 +54,45 @@ Start larp with `LARP_SHVI=1`. The host's lines and the plugins' `shviLog` lines
 
 A native called outside a script or a tick callback is refused and returns zeros. On this title,
 entities and vectors take two argument slots each, and the return slots work the same way.
+
+## larp's additions (`sdk\inc\larp.h`)
+
+A plugin that exports `larp_set_host(const LarpApi*) -> int` is handed larp's own table right after it
+loads (version 4 now; fields are only added at the end):
+
+- Version 1, a mod menu drawn by larp's overlay: `menu_show` / `menu_hide` (a panel at the left or right),
+  `hud_show` / `hud_hide` (a small panel bottom right), `hold_input` (the game gets no input while the
+  menu is open) and `pad_buttons` (the pads, read even while input is held).
+- Version 2, `script_call` / `script_unpin`: the game's own script wrappers that create a ped, an object
+  or a vehicle, switch the player to another person, and finalize or apply an appearance request. The
+  async natives behind these need a script Task type a plugin does not have; the wrappers pass it
+  themselves. Only the calls listed in `larp.h` run. The returned task is pinned at once, since the game
+  reclaims an unpinned one within frames.
+- Version 3, `pad_press`: buttons added to every pad the game reads, as if held.
+- Version 4, `pad_axes` (triggers and sticks) and `pad_hold` (buttons and axes the game does not get).
+
+`larp.h` has the table, the status codes, the allowed calls with their argument cells, the GameInput
+button bits and the panel text format.
+
+## Plugins built with ScriptHook VI's SDK
+
+larp's host also runs plugins made with [ScriptHook VI's SDK](https://github.com/modpapi/scripthook-vi)
+(C ABI 1.8, plugins that export `shvi_plugin_load`), beside the ones built against this DLL:
+
+- Scripts, tick callbacks and key handlers work as theirs do.
+- Natives are called by name; the names come from `native-names.txt`, and each handler is checked as
+  `natives.txt`'s are. A name with nothing behind it returns zeros and is logged once.
+- Drawing: `UI_DRAW_RECT` and `UI_DRAW_TEXT` (fonts 0 regular, 1 bold, 2 narrow) are drawn by larp's
+  overlay; `UI_DISABLE_MENU_CONTROLS` holds the game's input that frame.
+- `script_function_call` goes through larp's `script_call` (the same allowed calls), and
+  `script_object_pin` / `script_object_unpin` take and give back the pin of the task it returned.
+- Not there: the online guard (larp runs offline), `global_ptr`, entity lists and pointers, statics,
+  present callbacks and the HUD text calls. These answer "unsupported" or null.
+
+## Finding things
+
+`LARP_SHVI_PROGRAMS=1` logs which of the game's script programs run, and saves later ones to `dumps\` in
+the Script Hook VI folder. Like the native lists, what it saves is made from the game and stays local.
 
 ## Build
 
