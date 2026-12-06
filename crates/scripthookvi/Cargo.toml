@@ -1,0 +1,12 @@
+[package]
+name = "scripthookvi"
+version = "0.1.0"
+edition = "2024"
+description = "Script Hook VI: a drop-in script hook for the title running under Darner"
+
+[lib]
+name = "ScriptHookVI"
+crate-type = ["cdylib"]
+
+[dependencies]
+windows-sys.workspace = true

@@ -1,0 +1,5 @@
+/target
+*.log
+# Anything made from the game (native lists, generated native headers) stays out of this tree.
+natives*.txt
+natives*.h
