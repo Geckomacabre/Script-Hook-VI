@@ -58,7 +58,7 @@ entities and vectors take two argument slots each, and the return slots work the
 ## larp's additions (`sdk\inc\larp.h`)
 
 A plugin that exports `larp_set_host(const LarpApi*) -> int` is handed larp's own table right after it
-loads (version 4 now; fields are only added at the end):
+loads (version 5 now; fields are only added at the end):
 
 - Version 1, a mod menu drawn by larp's overlay: `menu_show` / `menu_hide` (a panel at the left or right),
   `hud_show` / `hud_hide` (a small panel bottom right), `hold_input` (the game gets no input while the
@@ -70,6 +70,8 @@ loads (version 4 now; fields are only added at the end):
   reclaims an unpinned one within frames.
 - Version 3, `pad_press`: buttons added to every pad the game reads, as if held.
 - Version 4, `pad_axes` (triggers and sticks) and `pad_hold` (buttons and axes the game does not get).
+- Version 5, `hold_keys`: the game gets no keyboard while the pads still reach it, so a menu driven by the
+  keyboard leaves a controller playing.
 
 `larp.h` has the table, the status codes, the allowed calls with their argument cells, the GameInput
 button bits and the panel text format.

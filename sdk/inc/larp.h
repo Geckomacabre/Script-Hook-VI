@@ -1,5 +1,5 @@
 /*
- * Script Hook VI SDK: larp's additions for plugins (LarpApi, version 4).
+ * Script Hook VI SDK: larp's additions for plugins (LarpApi, version 5).
  *
  * larp's Script Hook VI host gives a plugin more than the Script Hook V-style API in main.h when the
  * plugin asks for it: export larp_set_host from your *.asi and the host calls it right after the
@@ -98,9 +98,13 @@ typedef struct LarpApi {
      * each tick, a second without it ends the hold, (0, 0) at once. */
     void (*pad_axes)(float *out6);
     void (*pad_hold)(uint32_t buttons, uint32_t axes);
+    /* Version 5: 1 each tick: the game gets no keyboard (nor what the keyboard presses on the pads)
+     * while the pads still reach it, so a menu driven by the keyboard leaves a controller playing.
+     * A second without it ends the hold; 0 ends it at once. */
+    void (*hold_keys)(int32_t on);
 } LarpApi;
 
-#define LARP_API_VERSION 4
+#define LARP_API_VERSION 5
 
 #ifdef __cplusplus
 }
